@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>鳳子普庵宮 - 2027 普渡報名與智慧配桌系統</title>
+  <style>
+    :root {
+      --primary: #991b1b;
+      --primary-dark: #7f1d1d;
+      --primary-light: #fef2f2;
+      --gold: #b45309;
+      --gold-light: #fffbeb;
+      --bg: #f5f5f4;
+      --card: #ffffff;
+      --text: #1c1917;
+      --muted: #78716c;
+      --border: #e7e5e4;
+      --success: #15803d;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(64px + env(safe-area-inset-bottom, 24px));
+    }
+    .top-sticky-wrap {
+      position: sticky; top: 0; z-index: 25;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.16); background: #fff;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    header h1 { margin: 0; font-size: 17px; letter-spacing: 0.5px; }
+    header .sub { font-size: 11px; opacity: 0.9; margin-top: 2px; }
+    .header-actions { display: flex; gap: 6px; }
+    .icon-btn {
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.28);
+      color: #fff; padding: 6px 9px; border-radius: 8px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .icon-btn.unlocked { background: #15803d; border-color: #86efac; }
+
+    nav.top-tabs {
+      background: #fff; border-bottom: 1px solid var(--border);
+      display: flex; height: 46px; overflow-x: auto;
+    }
+    nav.top-tabs button {
+      flex: 1; min-width: 72px; border: none; border-bottom: 3px solid transparent;
+      background: none; font-size: 12px; font-weight: 700; color: var(--muted);
+      display: flex; align-items: center; justify-content: center; gap: 3px;
+      cursor: pointer; white-space: nowrap;
+    }
+    nav.top-tabs button.active {
+      color: var(--primary); border-bottom-color: var(--primary); background: #fffafa;
+    }
+
+    .container { max-width: 760px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--card); border-radius: 14px; padding: 16px;
+      margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+    }
+    .card-title {
+      font-size: 15px; font-weight: 700; margin: 0 0 12px 0;
+      color: var(--primary-dark); display: flex;
+      align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .form-group { margin-bottom: 13px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #44403c; }
+    input[type="text"], input[type="number"], select {
+      width: 100%; padding: 10px 12px; border: 1.5px solid var(--border);
+      border-radius: 10px; font-size: 15px; background: #fff; color: var(--text);
+    }
+    input:focus, select:focus { outline: none; border-color: var(--primary); }
+
+    .chip-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .chip-grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    @media (min-width: 480px) {
+      .chip-grid-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+    .chip {
+      padding: 10px 6px; border: 1.5px solid var(--border); border-radius: 10px;
+      background: #fafaf9; font-size: 13px; font-weight: 700;
+      text-align: center; cursor: pointer; transition: all 0.15s;
+    }
+    .chip.active {
+      background: var(--primary-light); border-color: var(--primary); color: var(--primary-dark);
+    }
+    .chip.gold-active {
+      background: var(--gold-light); border-color: #d97706; color: #92400e;
+    }
+
+    .quick-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
+    .pill-btn {
+      padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border);
+      background: #fff; font-size: 12px; font-weight: 600; cursor: pointer; color: #44403c;
+    }
+    .pill-btn.outline { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+    .pill-btn.gold { border-color: #d97706; color: #92400e; background: #fffbeb; }
+
+    .btn-primary {
+      width: 100%; padding: 13px; background: var(--primary); color: #fff;
+      border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+    .btn-secondary {
+      width: 100%; padding: 11px; background: #fff; color: var(--primary);
+      border: 1.5px solid var(--primary); border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+
+    .lock-banner {
+      background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239;
+      padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .kpi-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 6px; text-align: center;
+    }
+    .kpi-box .label { font-size: 11px; color: var(--muted); }
+    .kpi-box .val { font-size: 18px; font-weight: 800; color: var(--primary-dark); margin-top: 3px; }
+    .kpi-box .sub { font-size: 11px; color: var(--gold); font-weight: 600; margin-top: 2px; }
+
+    .queue-item {
+      background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .record-item {
+      padding: 12px 0; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+    }
+    .record-item:last-child { border-bottom: none; }
+    .rec-name { font-weight: 700; font-size: 15px; }
+    .rec-sub { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+    .badge {
+      display: inline-block; padding: 2px 7px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; background: #f5f5f4; color: #57534e;
+    }
+    .badge.ancestor { background: #fef3c7; color: #92400e; }
+    .badge.spirit { background: #e0f2fe; color: #0369a1; }
+    .badge.paid { background: #dcfce7; color: #166534; }
+    .badge.unpaid { background: #fee2e2; color: #991b1b; }
+    .badge.table-tag { background: #ede9fe; color: #5b21b6; }
+
+    /* 桌面視覺化卡片 */
+    .table-grid {
+      display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 12px;
+    }
+    @media (min-width: 600px) {
+      .table-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .desk-card {
+      border: 2px solid #d6d3d1; border-radius: 12px; background: #fafaf9;
+      overflow: hidden;
+    }
+    .desk-header {
+      background: #292524; color: #fff; padding: 8px 12px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 13px; font-weight: 700;
+    }
+    .desk-header.full { background: #991b1b; }
+    .desk-body { padding: 8px 10px; }
+    .desk-slot {
+      background: #fff; border: 1px solid #e7e5e4; border-radius: 8px;
+      padding: 7px 9px; margin-bottom: 6px;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      font-size: 13px;
+    }
+    .desk-slot:last-child { margin-bottom: 0; }
+    .desk-select {
+      width: auto !important; padding: 4px 6px !important; font-size: 12px !important;
+      border-radius: 6px !important;
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .filter-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    #loadingBar {
+      position: fixed; top: 0; left: 0; right: 0; height: 3px;
+      background: #fbbf24; z-index: 70; display: none;
+    }
+
+    /* A4 列印專用樣式 */
+    @media print {
+      body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
+      .top-sticky-wrap, .kpi-grid, #lockBanner, .no-print { display: none !important; }
+      .container { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+      .tab-pane { display: none !important; }
+      #tab-print { display: block !important; }
+      #printArea { display: block !important; }
+      .card { box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; }
+    }
+
+    /* 預覽與列印版面樣式 */
+    .print-sheet {
+      background: #fff; color: #000; font-family: "Noto Serif TC", "DFKai-SB", "標楷體", serif;
+    }
+    .print-page-break { page-break-after: always; }
+    .print-title-bar {
+      text-align: center; border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 12px;
+    }
+    .print-title-bar h2 { margin: 0; font-size: 20px; letter-spacing: 2px; }
+    .print-title-bar p { margin: 4px 0 0; font-size: 13px; font-family: "Noto Sans TC", sans-serif; }
+
+    /* 版型1：紅包貼紙 2x5 (每頁10張) */
+    .sticker-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+    }
+    .sticker-box {
+      border: 1.5px solid #991b1b; border-radius: 6px; padding: 10px 12px;
+      min-height: 175px; display: flex; flex-direction: column; justify-content: space-between;
+      page-break-inside: avoid;
+    }
+    .sticker-top {
+      display: flex; justify-content: space-between; font-size: 12px;
+      font-family: "Noto Sans TC", sans-serif; color: #991b1b; font-weight: 700;
+      border-bottom: 1px dashed #fca5a5; padding-bottom: 4px;
+    }
+    .sticker-target {
+      font-size: 19px; font-weight: 800; text-align: center; margin: 10px 0; line-height: 1.35;
+    }
+    .sticker-applicant {
+      font-size: 14px; font-weight: 700; text-align: center;
+    }
+    .sticker-addr {
+      font-size: 11px; color: #333; font-family: "Noto Sans TC", sans-serif;
+      margin-top: 6px; border-top: 1px solid #e5e7eb; padding-top: 4px;
+    }
+
+    /* 版型2 & 3：標準 A4 表格 */
+    .a4-table {
+      width: 100%; border-collapse: collapse; font-size: 13px;
+      font-family: "Noto Sans TC", sans-serif;
+    }
+    .a4-table th, .a4-table td {
+      border: 1px solid #000; padding: 6px 8px; text-align: left; vertical-align: middle;
+    }
+    .a4-table th { background: #f3f4f6; font-weight: 700; text-align: center; }
+  </style>
+</head>
+<body>
+  <div id="loadingBar"></div>
+  <div class="top-sticky-wrap">
+    <header>
+      <div>
+        <h1>鳳子普庵宮 · 2027 普渡法會</h1>
+        <div class="sub">雙軌報名 · 智慧配桌 · A4 牌位貼紙列印系統</div>
+      </div>
+      <div class="header-actions">
+        <button id="pinBtn" class="icon-btn" onclick="toggleAdminPin()">🔒 幹部解鎖</button>
+        <button class="icon-btn" onclick="openSettings()">⚙️</button>
+      </div>
+    </header>
+    <nav class="top-tabs">
+      <button id="nav-register" class="active" onclick="switchTab('register')">✍️ 報名</button>
+      <button id="nav-renew" onclick="switchTab('renew')">🔄 續報</button>
+      <button id="nav-list" onclick="switchTab('list')">📋 總表</button>
+      <button id="nav-table" onclick="switchTab('table')">🪑 智慧配桌</button>
+      <button id="nav-print" onclick="switchTab('print')">🖨️ A4列印</button>
+    </nav>
+  </div>
+
+  <div class="container">
+    <div id="lockBanner" class="lock-banner">
+      <span>目前為<b>唯讀瀏覽模式</b>，新增、配桌存檔或改狀態需解鎖密碼</span>
+      <button class="pill-btn outline" onclick="toggleAdminPin()">輸入密碼</button>
+    </div>
+
+    <!-- 頂部即時儀表板 -->
+    <div class="kpi-grid">
+      <div class="kpi-box">
+        <div class="label">歷代祖先／先靈</div>
+        <div class="val" id="kpiAncestor">0 份</div>
+        <div class="sub" id="kpiAncestorAmt">$0</div>
+      </div>
+      <div class="kpi-box">
+        <div class="label">十方善靈</div>
+        <div class="val" id="kpiSpirit">0 份</div>
+        <div class="sub" id="kpiSpiritAmt">$0</div>
+      </div>
+      <div class="kpi-box">
+        <div class="label">2027 總計份數</div>
+        <div class="val" id="kpiTotal">0 份</div>
+        <div class="sub" id="kpiTotalAmt">$0</div>
+      </div>
+    </div>
+
+    <!-- 分頁 1：新增報名 -->
+    <div id="tab-register" class="tab-pane active">
+      <div class="card">
+        <div class="card-title">
+          <span>📝 2027 普渡報名登記（每份 $1,500）</span>
+          <button class="pill-btn" onclick="loadData()">🔄 同步</button>
+        </div>
+
+        <div class="form-group">
+          <label>1. 選擇普渡類別</label>
+          <div class="chip-grid-2">
+            <div id="catAncestor" class="chip gold-active" onclick="selectCategory('歷代祖先/先靈')">
+              🏮 歷代祖先 / 先靈
+            </div>
+            <div id="catSpirit" class="chip" onclick="selectCategory('十方善靈')">
+              🪷 十方善靈
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>2. 關係人（聯絡窗口）</label>
+          <input type="text" id="regContact" placeholder="輸入或點選下方常用窗口（如：欣蓉、偉棠、玉里）" />
+          <div id="contactPills" class="quick-pills"></div>
+        </div>
+
+        <div class="form-group">
+          <label>3. 陽世報名人姓名</label>
+          <input type="text" id="regApplicant" placeholder="例如：張林勳（夫妻聯名可用 / 分隔）" oninput="autoSuggestTarget()" />
+        </div>
+
+        <div id="targetGroup" class="form-group">
+          <label>4. 普渡對象（牌位書寫名稱）</label>
+          <input type="text" id="regTarget" placeholder="例如：張家歷代祖先 或 往生者姓名" />
+          <div class="quick-pills">
+            <button type="button" class="pill-btn outline" onclick="fillAncestorSuffix()">✨ 自動帶入「○家歷代祖先」</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>5. 陽世地址或納骨塔／塔位</label>
+          <input type="text" id="regAddress" placeholder="輸入地址或塔位資訊" />
+          <div class="quick-pills">
+            <button type="button" class="pill-btn" onclick="copyLastAddress()">📋 同上一筆地址</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>6. 分配子宮 <span id="palaceRecommendHint" style="color:var(--success); font-size:12px;"></span></label>
+          <div id="palaceChips" class="chip-grid-4"></div>
+        </div>
+
+        <div class="form-group">
+          <label>7. 繳費狀態與備註</label>
+          <div class="chip-grid-2" style="margin-bottom:8px;">
+            <div id="payUnpaid" class="chip active" onclick="selectPayStatus('未繳')">⏳ 尚未繳費</div>
+            <div id="payPaid" class="chip" onclick="selectPayStatus('已繳')">✅ 已收款 ($1,500)</div>
+          </div>
+          <input type="text" id="regNote" placeholder="備註說明（選填，如：現金已交窗口）" />
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+          <button type="button" class="btn-secondary" onclick="addToQueue()">➕ 加入暫存清單（繼續加報）</button>
+          <button type="button" class="btn-primary" id="directSubmitBtn" onclick="submitSingleOrQueue()">✅ 確認送出登記</button>
+        </div>
+      </div>
+
+      <div id="queueCard" class="card" style="display:none; border-color:#f59e0b;">
+        <div class="card-title">
+          <span>🛒 待送出團報清單（<span id="queueCount">0</span> 筆 / 合計 $<span id="queueTotalAmt">0</span>）</span>
+          <button class="pill-btn" onclick="clearQueue()">清空</button>
+        </div>
+        <div id="queueList"></div>
+        <button type="button" class="btn-primary" style="margin-top:8px;" onclick="submitQueueToServer()">🚀 整批送出寫入 2027 總表</button>
+      </div>
+    </div>
+
+    <!-- 分頁 2：2026 歷史名單一鍵續報 -->
+    <div id="tab-renew" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>🔄 2026 歷史名單一鍵續報（共 <span id="histTotalCount">0</span> 筆）</span>
+        </div>
+        <div class="filter-row">
+          <select id="renewContactFilter" onchange="renderHistoryList()">
+            <option value="">全部關係人窗口</option>
+          </select>
+          <select id="renewCatFilter" onchange="renderHistoryList()">
+            <option value="">全部類別</option>
+            <option value="歷代祖先/先靈">歷代祖先/先靈</option>
+            <option value="十方善靈">十方善靈</option>
+          </select>
+        </div>
+        <div class="filter-row">
+          <input type="text" id="renewSearch" placeholder="搜尋 2026 陽世姓名、祖先或地址..." oninput="renderHistoryList()" />
+        </div>
+        <div style="margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:12px; color:var(--muted);">勾選去年名單後，可整批轉入 2027 報名表</span>
+          <button class="pill-btn outline" onclick="renewSelectedHistory()">⚡ 勾選項目一鍵續報 2027</button>
+        </div>
+        <div id="historyContainer"></div>
+      </div>
+    </div>
+
+    <!-- 分頁 3：2027 報名總表與窗口統計 -->
+    <div id="tab-list" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>📋 2027 已報名明細</span>
+          <button class="pill-btn outline" onclick="copyContactLineSummary()">📋 複製窗口對帳單(LINE)</button>
+        </div>
+        <div class="filter-row">
+          <select id="listContactFilter" onchange="renderRegistrations()">
+            <option value="">全部關係人窗口</option>
+          </select>
+          <select id="listPalaceFilter" onchange="renderRegistrations()">
+            <option value="">全部子宮</option>
+          </select>
+        </div>
+        <div class="filter-row">
+          <select id="listPayFilter" onchange="renderRegistrations()">
+            <option value="">全部繳費狀態</option>
+            <option value="未繳">僅看未繳</option>
+            <option value="已繳">僅看已繳</option>
+          </select>
+          <input type="text" id="listSearch" placeholder="搜尋姓名或對象..." oninput="renderRegistrations()" />
+        </div>
+        <div id="listSummaryBar" style="font-size:13px; color:var(--muted); margin-bottom:8px;"></div>
+        <div id="registrationsContainer"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>👥 各關係人（窗口）份數與收款統計</span></div>
+        <div id="contactStatsContainer"></div>
+      </div>
+    </div>
+
+    <!-- 分頁 4：智慧自動配桌與桌面視覺化排位 -->
+    <div id="tab-table" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>🪑 智慧配桌排程與桌面管理</span>
+          <span id="tableDirtyBadge" class="badge unpaid" style="display:none;">有未儲存的桌號變更</span>
+        </div>
+
+        <div class="form-group">
+          <label>選擇要檢視／排桌的子宮</label>
+          <div id="tablePalaceChips" class="chip-grid-4"></div>
+        </div>
+
+        <div class="filter-row" style="align-items:center;">
+          <div style="flex:1;">
+            <label style="margin-bottom:2px; font-size:12px;">每桌上限份數</label>
+            <select id="tableCapSelect">
+              <option value="4">每桌 4 份（寬鬆擺放）</option>
+              <option value="5" selected>每桌 5 份（標準普渡桌）</option>
+              <option value="6">每桌 6 份（緊湊擺放）</option>
+            </select>
+          </div>
+          <div style="flex:1; padding-top:16px;">
+            <button type="button" class="btn-secondary" onclick="runSmartAutoAssign()">⚡ 智慧自動配桌（同人同桌）</button>
+          </div>
+        </div>
+
+        <div id="tableSummaryInfo" style="background:#f5f5f4; padding:10px 12px; border-radius:10px; font-size:13px; margin:10px 0;"></div>
+
+        <button type="button" class="btn-primary" id="saveTablesBtn" onclick="saveTablesToServer()">💾 儲存所有桌號至雲端試算表</button>
+
+        <div id="visualTablesContainer" class="table-grid"></div>
+      </div>
+    </div>
+
+    <!-- 分頁 5：A4 列印模組（紅包貼紙／牌位清單／各宮擺桌總表） -->
+    <div id="tab-print" class="tab-pane">
+      <div class="card no-print">
+        <div class="card-title">
+          <span>🖨️ A4 標準文件與貼紙列印中心</span>
+        </div>
+
+        <div class="form-group">
+          <label>1. 選擇列印版型</label>
+          <div class="chip-grid-3" style="display:grid; grid-template-columns: repeat(3, 1fr); gap:8px;">
+            <div id="tplSticker" class="chip gold-active" onclick="selectPrintTemplate('sticker')">🏷️ 紅包／供品貼紙<br/><small>(A4 2×5 格)</small></div>
+            <div id="tplPlaque" class="chip" onclick="selectPrintTemplate('plaque')">📜 疏文／牌位名冊<br/><small>(書法核對表)</small></div>
+            <div id="tplDesk" class="chip" onclick="selectPrintTemplate('desk')">🪑 現場擺桌指引表<br/><small>(依子宮與桌號)</small></div>
+          </div>
+        </div>
+
+        <div class="filter-row">
+          <select id="printPalaceFilter" onchange="renderPrintPreview()">
+            <option value="">全部子宮</option>
+          </select>
+          <select id="printCatFilter" onchange="renderPrintPreview()">
+            <option value="">全部類別</option>
+            <option value="歷代祖先/先靈">僅印歷代祖先/先靈</option>
+            <option value="十方善靈">僅印十方善靈</option>
+          </select>
+        </div>
+
+        <button type="button" class="btn-primary" onclick="window.print()">🖨️ 立即列印 / 另存為 A4 PDF</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title no-print"><span>📄 A4 列印即時預覽區</span></div>
+        <div id="printArea" class="print-sheet"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbwusfclkbiEZuddvA-F2mUJP2a2qTOFQdPUKwL_FXqOvaaUolsB_Su7l490INYy5GN5/exec";
+    let apiUrl = localStorage.getItem('pudu2027_api_url') || DEFAULT_API_URL;
+    let adminPin = sessionStorage.getItem('pudu2027_admin_pin') || '';
+    let appData = {
+      isAdmin: false,
+      unitPrice: 1500,
+      palaces: ['紫授宮', '綠荷宮', '龍虎福德宮', '藏庵宮'],
+      recommendedPalace: '紫授宮',
+      summary: { totalCount: 0, ancestorTotal: 0, spiritTotal: 0, grandAmount: 0, paidAmountTotal: 0, unpaidAmountTotal: 0 },
+      palaceList: [],
+      contactList: [],
+      allContacts: ['欣蓉', '偉棠', '大師兄', '家甄', '玉里', '惠美', '二姊', '梅如', '國瑞淑嫻', '文琪秀美', '素真', '瑞娥', '高米內', '潘姊', '勝雄', '蔡小姐'],
+      registrations: [],
+      historyList: []
+    };
+
+    let currentCategory = '歷代祖先/先靈';
+    let currentPalace = '紫授宮';
+    let currentPayStatus = '未繳';
+    let lastSavedAddress = '';
+    let batchQueue = [];
+
+    // 第二階段狀態
+    let activeTablePalace = '紫授宮';
+    let tableDirty = false;
+    let currentPrintTpl = 'sticker';
+
+    function escapeAttr(str) {
+      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    function setLoading(flag) {
+      document.getElementById('loadingBar').style.display = flag ? 'block' : 'none';
+    }
+
+    function updateLockUI() {
+      const unlocked = Boolean(appData.isAdmin);
+      const pinBtn = document.getElementById('pinBtn');
+      const banner = document.getElementById('lockBanner');
+      if (unlocked) {
+        pinBtn.textContent = '🔓 已解鎖';
+        pinBtn.classList.add('unlocked');
+        banner.style.display = 'none';
+      } else {
+        pinBtn.textContent = '🔒 幹部解鎖';
+        pinBtn.classList.remove('unlocked');
+        banner.style.display = 'flex';
+      }
+    }
+
+    async function toggleAdminPin() {
+      if (appData.isAdmin) {
+        if (confirm('要鎖定幹部權限並切換回唯讀模式嗎？')) {
+          adminPin = '';
+          sessionStorage.removeItem('pudu2027_admin_pin');
+          loadData();
+        }
+        return;
+      }
+      const input = prompt('請輸入幹部操作 PIN 碼（預設 1688）：');
+      if (!input) return;
+      if (!apiUrl) return openSettings();
+      setLoading(true);
+      try {
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'verifyPin', pin: input.trim() })
+        });
+        const json = await res.json();
+        if (json.status === 'success') {
+          adminPin = input.trim();
+          sessionStorage.setItem('pudu2027_admin_pin', adminPin);
+          appData = json.data;
+          refreshAllUI();
+          alert('✅ 幹部權限已解鎖！');
+        } else {
+          alert(json.message);
+        }
+      } catch (e) {
+        alert('驗證失敗：' + e);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function openSettings() {
+      const url = prompt('請輸入 2027 普渡系統 Google Apps Script 網址 (/exec)：', apiUrl);
+      if (url !== null) {
+        apiUrl = url.trim();
+        localStorage.setItem('pudu2027_api_url', apiUrl);
+        if (apiUrl) loadData();
+      }
+    }
+
+    async function loadData() {
+      if (!apiUrl) {
+        refreshAllUI();
+        return;
+      }
+      setLoading(true);
+      try {
+        const res = await fetch(`${apiUrl}?action=getData&pin=${encodeURIComponent(adminPin)}`);
+        const json = await res.json();
+        if (json.status === 'success') {
+          appData = json.data;
+          currentPalace = appData.recommendedPalace || appData.palaces[0];
+          if (!appData.palaces.includes(activeTablePalace)) {
+            activeTablePalace = appData.palaces[0];
+          }
+          tableDirty = false;
+          refreshAllUI();
+        } else {
+          alert('讀取失敗：' + json.message);
+        }
+      } catch (e) {
+        alert('連線錯誤：' + e);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function refreshAllUI() {
+      updateLockUI();
+      const s = appData.summary;
+      const price = appData.unitPrice || 1500;
+      document.getElementById('kpiAncestor').textContent = `${s.ancestorTotal} 份`;
+      document.getElementById('kpiAncestorAmt').textContent = `$${(s.ancestorTotal * price).toLocaleString()}`;
+      document.getElementById('kpiSpirit').textContent = `${s.spiritTotal} 份`;
+      document.getElementById('kpiSpiritAmt').textContent = `$${(s.spiritTotal * price).toLocaleString()}`;
+      document.getElementById('kpiTotal').textContent = `${s.totalCount} 份`;
+      document.getElementById('kpiTotalAmt').textContent = `$${s.grandAmount.toLocaleString()}`;
+
+      renderContactPills();
+      renderPalaceChips();
+      populateFilters();
+      renderHistoryList();
+      renderRegistrations();
+      renderContactStats();
+      renderTableManager();
+      renderPrintPreview();
+    }
+
+    function selectCategory(cat) {
+      currentCategory = cat;
+      document.getElementById('catAncestor').className = cat === '歷代祖先/先靈' ? 'chip gold-active' : 'chip';
+      document.getElementById('catSpirit').className = cat === '十方善靈' ? 'chip active' : 'chip';
+      if (cat === '十方善靈') {
+        document.getElementById('regTarget').value = '十方善靈';
+      } else if (document.getElementById('regTarget').value === '十方善靈') {
+        document.getElementById('regTarget').value = '';
+      }
+    }
+
+    function autoSuggestTarget() {
+      if (currentCategory === '十方善靈') {
+        document.getElementById('regTarget').value = '十方善靈';
+      }
+    }
+
+    function fillAncestorSuffix() {
+      const app = document.getElementById('regApplicant').value.trim();
+      if (!app) return alert('請先輸入陽世報名人姓名！');
+      const surname = app.charAt(0);
+      document.getElementById('regTarget').value = `${surname}家歷代祖先`;
+    }
+
+    function copyLastAddress() {
+      if (!lastSavedAddress) return alert('目前尚無上一筆地址紀錄！');
+      document.getElementById('regAddress').value = lastSavedAddress;
+    }
+
+    function renderContactPills() {
+      const box = document.getElementById('contactPills');
+      const contacts = (appData.allContacts || []).slice(0, 14);
+      box.innerHTML = contacts.map(c =>
+        `<button type="button" class="pill-btn" onclick="document.getElementById('regContact').value='${escapeAttr(c)}'">${c}</button>`
+      ).join('');
+    }
+
+    function renderPalaceChips() {
+      const box = document.getElementById('palaceChips');
+      const rec = appData.recommendedPalace;
+      document.getElementById('palaceRecommendHint').textContent = rec ? `（目前「${rec}」份數最少，建議優先分配）` : '';
+      box.innerHTML = (appData.palaces || []).map(p => {
+        const st = (appData.palaceList || []).find(x => x.palace === p);
+        const cnt = st ? st.totalCount : 0;
+        const isAct = currentPalace === p;
+        return `
+          <div class="chip ${isAct ? 'active' : ''}" onclick="selectPalace('${escapeAttr(p)}')">
+            ${p}<br/><small style="font-weight:400; color:var(--muted);">已配 ${cnt} 份</small>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectPalace(p) {
+      currentPalace = p;
+      renderPalaceChips();
+    }
+
+    function selectPayStatus(st) {
+      currentPayStatus = st;
+      document.getElementById('payUnpaid').classList.toggle('active', st === '未繳');
+      document.getElementById('payPaid').classList.toggle('active', st === '已繳');
+    }
+
+    function collectFormItem() {
+      const applicant = document.getElementById('regApplicant').value.trim();
+      const target = currentCategory === '十方善靈' ? '十方善靈' : document.getElementById('regTarget').value.trim();
+      const address = document.getElementById('regAddress').value.trim();
+      const contact = document.getElementById('regContact').value.trim();
+      const note = document.getElementById('regNote').value.trim();
+
+      if (!applicant) { alert('請輸入陽世報名人姓名！'); return null; }
+      if (!target) { alert('請輸入普渡對象（歷代祖先或先靈姓名）！'); return null; }
+      if (address) lastSavedAddress = address;
+
+      return {
+        category: currentCategory,
+        applicant,
+        target,
+        address,
+        palace: currentPalace,
+        contact,
+        payStatus: currentPayStatus,
+        payMethod: currentPayStatus === '已繳' ? '現金' : '',
+        note
+      };
+    }
+
+    function resetFormKeepContact() {
+      document.getElementById('regApplicant').value = '';
+      document.getElementById('regTarget').value = currentCategory === '十方善靈' ? '十方善靈' : '';
+      document.getElementById('regNote').value = '';
+    }
+
+    function addToQueue() {
+      const item = collectFormItem();
+      if (!item) return;
+      batchQueue.push(item);
+      resetFormKeepContact();
+      renderQueue();
+    }
+
+    function removeFromQueue(idx) {
+      batchQueue.splice(idx, 1);
+      renderQueue();
+    }
+
+    function clearQueue() {
+      batchQueue = [];
+      renderQueue();
+    }
+
+    function renderQueue() {
+      const card = document.getElementById('queueCard');
+      if (batchQueue.length === 0) {
+        card.style.display = 'none';
+        return;
+      }
+      card.style.display = 'block';
+      const price = appData.unitPrice || 1500;
+      document.getElementById('queueCount').textContent = batchQueue.length;
+      document.getElementById('queueTotalAmt').textContent = (batchQueue.length * price).toLocaleString();
+      document.getElementById('queueList').innerHTML = batchQueue.map((it, i) => `
+        <div class="queue-item">
+          <div>
+            <b>${it.applicant}</b> → ${it.target}
+            <div style="font-size:12px; color:#78716c;">${it.category} ｜ ${it.palace} ｜ 窗口：${it.contact || '無'} ｜ ${it.payStatus}</div>
+          </div>
+          <button class="pill-btn" onclick="removeFromQueue(${i})">移除</button>
+        </div>
+      `).join('');
+    }
+
+    async function submitSingleOrQueue() {
+      if (batchQueue.length > 0) {
+        const extra = document.getElementById('regApplicant').value.trim();
+        if (extra) {
+          const item = collectFormItem();
+          if (!item) return;
+          batchQueue.push(item);
+          resetFormKeepContact();
+        }
+        return submitQueueToServer();
+      }
+      const item = collectFormItem();
+      if (!item) return;
+      await sendItemsToServer([item], () => resetFormKeepContact());
+    }
+
+    async function submitQueueToServer() {
+      if (batchQueue.length === 0) return;
+      await sendItemsToServer(batchQueue, () => {
+        batchQueue = [];
+        renderQueue();
+      });
+    }
+
+    async function sendItemsToServer(items, onSuccess) {
+      if (!apiUrl) {
+        alert('請先點擊右上角「⚙️」設定 Google Apps Script 連線網址！');
+        return openSettings();
+      }
+      if (!appData.isAdmin) {
+        alert('請先點擊右上角「🔒 幹部解鎖」輸入密碼！');
+        return toggleAdminPin();
+      }
+      const price = appData.unitPrice || 1500;
+      if (!confirm(`確認送出 ${items.length} 筆普渡報名（總計 $${(items.length * price).toLocaleString()} 元）？`)) return;
+
+      setLoading(true);
+      try {
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'addRegistrations', pin: adminPin, items })
+        });
+        const json = await res.json();
+        if (json.status === 'success') {
+          appData = json.data;
+          currentPalace = appData.recommendedPalace || currentPalace;
+          if (onSuccess) onSuccess();
+          refreshAllUI();
+          alert(`✅ 已成功寫入 ${items.length} 筆 2027 普渡報名紀錄！`);
+        } else {
+          alert('寫入失敗：' + json.message);
+        }
+      } catch (e) {
+        alert('送出失敗：' + e);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function populateFilters() {
+      const contacts = appData.allContacts || [];
+      const optHtml = `<option value="">全部關係人窗口</option>` + contacts.map(c => `<option value="${c}">${c}</option>`).join('');
+      const rSel = document.getElementById('renewContactFilter');
+      const lSel = document.getElementById('listContactFilter');
+      const oldR = rSel.value, oldL = lSel.value;
+      rSel.innerHTML = optHtml;
+      lSel.innerHTML = optHtml;
+      if (contacts.includes(oldR)) rSel.value = oldR;
+      if (contacts.includes(oldL)) lSel.value = oldL;
+
+      const pOpt = `<option value="">全部子宮</option>` + (appData.palaces || []).map(p => `<option value="${p}">${p}</option>`).join('');
+      const pSel = document.getElementById('listPalaceFilter');
+      const prSel = document.getElementById('printPalaceFilter');
+      const oldP = pSel.value, oldPr = prSel.value;
+      pSel.innerHTML = pOpt;
+      prSel.innerHTML = pOpt;
+      if ((appData.palaces || []).includes(oldP)) pSel.value = oldP;
+      if ((appData.palaces || []).includes(oldPr)) prSel.value = oldPr;
+    }
+
+    function renderHistoryList() {
+      const list = appData.historyList || [];
+      document.getElementById('histTotalCount').textContent = list.length;
+      const cFilter = document.getElementById('renewContactFilter').value;
+      const catFilter = document.getElementById('renewCatFilter').value;
+      const kw = document.getElementById('renewSearch').value.trim().toLowerCase();
+
+      const filtered = list.filter(h =>
+        (!cFilter || h.contact.includes(cFilter)) &&
+        (!catFilter || h.category === catFilter) &&
+        (!kw || h.applicant.toLowerCase().includes(kw) || h.target.toLowerCase().includes(kw) || h.address.toLowerCase().includes(kw))
+      );
+
+      const box = document.getElementById('historyContainer');
+      if (filtered.length === 0) {
+        box.innerHTML = `<div style="text-align:center; padding:20px; color:var(--muted);">無符合條件的 2026 歷史名單</div>`;
+        return;
+      }
+
+      box.innerHTML = filtered.map((h, idx) => `
+        <div class="record-item">
+          <div style="display:flex; gap:10px; align-items:flex-start;">
+            <input type="checkbox" class="renew-chk" data-idx="${idx}" style="margin-top:4px; width:18px; height:18px;" ${h.isRenewed2027 ? 'disabled' : ''} />
+            <div>
+              <div class="rec-name">
+                ${h.applicant} → ${h.target}
+                <span class="badge ${h.category.includes('祖先') ? 'ancestor' : 'spirit'}">${h.category}</span>
+                ${h.isRenewed2027 ? '<span class="badge paid">2027已續報</span>' : ''}
+              </div>
+              <div class="rec-sub">
+                2026原配：${h.palace || '未分配'} ｜ 窗口：${h.contact || '無'}<br/>
+                地址/塔位：${h.address || '無'}
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      window._filteredHistory = filtered;
+    }
+
+    async function renewSelectedHistory() {
+      const chks = document.querySelectorAll('.renew-chk:checked');
+      if (chks.length === 0) return alert('請先勾選要續報的 2026 名單！');
+      const selectedItems = Array.from(chks).map(c => {
+        const h = window._filteredHistory[Number(c.dataset.idx)];
+        return {
+          category: h.category,
+          applicant: h.applicant,
+          target: h.target,
+          address: h.address,
+          palace: h.palace || appData.recommendedPalace,
+          contact: h.contact.replace(/x$/i, ''),
+          payStatus: '未繳',
+          note: '2026名單續報'
+        };
+      });
+      await sendItemsToServer(selectedItems, null);
+    }
+
+    function renderRegistrations() {
+      const cF = document.getElementById('listContactFilter').value;
+      const pF = document.getElementById('listPalaceFilter').value;
+      const payF = document.getElementById('listPayFilter').value;
+      const kw = document.getElementById('listSearch').value.trim().toLowerCase();
+
+      const filtered = (appData.registrations || []).filter(r =>
+        (!cF || r.contact === cF) &&
+        (!pF || r.palace === pF) &&
+        (!payF || r.payStatus === payF) &&
+        (!kw || r.applicant.toLowerCase().includes(kw) || r.target.toLowerCase().includes(kw))
+      );
+
+      const totalAmt = filtered.reduce((s, r) => s + r.amount, 0);
+      document.getElementById('listSummaryBar').textContent = `篩選結果：共 ${filtered.length} 份，應收總額 $${totalAmt.toLocaleString()} 元`;
+
+      const box = document.getElementById('registrationsContainer');
+      if (filtered.length === 0) {
+        box.innerHTML = `<div style="text-align:center; padding:24px; color:var(--muted);">尚無符合條件的 2027 報名紀錄</div>`;
+        return;
+      }
+
+      box.innerHTML = filtered.map(r => `
+        <div class="record-item">
+          <div>
+            <div class="rec-name">
+              ${r.applicant} → ${r.target}
+              <span class="badge ${r.category.includes('祖先') ? 'ancestor' : 'spirit'}">${r.category}</span>
+              ${r.tableNo ? `<span class="badge table-tag">${r.tableNo}</span>` : ''}
+            </div>
+            <div class="rec-sub">
+              編號：${r.id} ｜ 子宮：<b>${r.palace}</b> ｜ 窗口：<b>${r.contact || '無'}</b><br/>
+              地址/塔位：${r.address || '無'} ${r.note ? '｜ 備註：' + r.note : ''}
+            </div>
+          </div>
+          <div style="text-align:right; min-width:85px;">
+            <span class="badge ${r.payStatus === '已繳' ? 'paid' : 'unpaid'}">${r.payStatus} $${r.amount}</span>
+            ${appData.isAdmin ? `
+              <div style="margin-top:6px; display:flex; flex-direction:column; gap:4px;">
+                <button class="pill-btn" onclick="togglePay('${escapeAttr(r.id)}', '${r.payStatus === '已繳' ? '未繳' : '已繳'}')">
+                  ${r.payStatus === '已繳' ? '改為未繳' : '標記已繳'}
+                </button>
+                <button class="pill-btn" style="color:#dc2626;" onclick="voidReg('${escapeAttr(r.id)}', '${escapeAttr(r.applicant)}')">作廢</button>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderContactStats() {
+      const cBox = document.getElementById('contactStatsContainer');
+      const contacts = appData.contactList || [];
+      if (contacts.length === 0) {
+        cBox.innerHTML = `<div style="text-align:center; padding:16px; color:var(--muted);">尚無報名統計資料</div>`;
+        return;
+      }
+      cBox.innerHTML = contacts.map(c => `
+        <div class="record-item">
+          <div>
+            <div class="rec-name">${c.contact}</div>
+            <div class="rec-sub">已繳 ${c.paidCount} 份 ($${c.paidAmount.toLocaleString()}) ｜ 未繳 ${c.unpaidCount} 份</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:800; color:var(--primary-dark);">${c.totalCount} 份</div>
+            <div style="font-size:12px; color:var(--gold);">$${c.totalAmount.toLocaleString()}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function togglePay(regId, newStatus) {
+      setLoading(true);
+      try {
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'togglePayStatus', pin: adminPin, regId, payStatus: newStatus, payMethod: '現金' })
+        });
+        const json = await res.json();
+        if (json.status === 'success') {
+          appData = json.data;
+          refreshAllUI();
+        } else alert(json.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    async function voidReg(regId, name) {
+      if (!confirm(`確定要作廢 ${name} (${regId}) 的報名紀錄嗎？`)) return;
+      setLoading(true);
+      try {
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'voidRegistration', pin: adminPin, regId })
+        });
+        const json = await res.json();
+        if (json.status === 'success') {
+          appData = json.data;
+          refreshAllUI();
+        } else alert(json.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function copyContactLineSummary() {
+      const cF = document.getElementById('listContactFilter').value;
+      const list = (appData.registrations || []).filter(r => !cF || r.contact === cF);
+      if (list.length === 0) return alert('目前篩選條件下無報名資料可複製！');
+      const title = cF ? `【鳳子普庵宮 2027 普渡報名核對 - ${cF}窗口】` : `【鳳子普庵宮 2027 普渡報名總核對】`;
+      const lines = list.map((r, i) => `${i + 1}. [${r.category}] ${r.applicant} → ${r.target} (${r.palace}${r.tableNo ? '/' + r.tableNo : ''} / ${r.payStatus})`);
+      const total = list.reduce((s, r) => s + r.amount, 0);
+      const unpaid = list.filter(r => r.payStatus !== '已繳').reduce((s, r) => s + r.amount, 0);
+      const msg = `${title}\n共 ${list.length} 份，總金額 $${total.toLocaleString()} 元（尚餘未繳 $${unpaid.toLocaleString()} 元）：\n\n${lines.join('\n')}\n\n請協助核對姓名與牌位文字是否有誤，感恩 🙏`;
+      navigator.clipboard.writeText(msg).then(() => {
+        alert('✅ 已複製對帳明細，可直接貼到 LINE 群組核對！');
+      }).catch(() => prompt('請手動複製以下文字：', msg));
+    }
+
+    /* ================= 第二階段：智慧配桌與視覺化管理 ================= */
+    function getPalaceShortPrefix(palaceName) {
+      if (palaceName.includes('紫授')) return '紫';
+      if (palaceName.includes('綠荷')) return '綠';
+      if (palaceName.includes('龍虎')) return '龍';
+      if (palaceName.includes('藏庵')) return '藏';
+      return palaceName.charAt(0);
+    }
+
+    function selectTablePalace(p) {
+      activeTablePalace = p;
+      renderTableManager();
+    }
+
+    function runSmartAutoAssign() {
+      const cap = Number(document.getElementById('tableCapSelect').value) || 5;
+      const palaceRegs = (appData.registrations || []).filter(r => r.palace === activeTablePalace);
+      if (palaceRegs.length === 0) {
+        return alert(`「${activeTablePalace}」目前尚無 2027 報名紀錄可排桌！`);
+      }
+
+      // 1. 依陽世報名人（或同地址同姓氏家族）分群，確保同人同桌
+      const groupsMap = {};
+      palaceRegs.forEach(r => {
+        const key = r.applicant.trim() || r.id;
+        if (!groupsMap[key]) groupsMap[key] = [];
+        groupsMap[key].push(r);
+      });
+
+      // 將人數較多的家族團報群組優先排入（First-Fit Decreasing 裝箱策略）
+      const groups = Object.values(groupsMap).sort((a, b) => b.length - a.length);
+
+      const prefix = getPalaceShortPrefix(activeTablePalace);
+      const tables = []; // [{ tableNo, items: [] }]
+
+      groups.forEach(grp => {
+        // 如果單一報名人超過單桌上限（例如一人報7份），拆成每 cap 份一組
+        for (let i = 0; i < grp.length; i += cap) {
+          const chunk = grp.slice(i, i + cap);
+          let placed = false;
+          for (let t of tables) {
+            if (t.items.length + chunk.length <= cap) {
+              t.items.push(...chunk);
+              placed = true;
+              break;
+            }
+          }
+          if (!placed) {
+            const newNo = `${prefix}-${String(tables.length + 1).padStart(2, '0')}`;
+            tables.push({ tableNo: newNo, items: [...chunk] });
+          }
+        }
+      });
+
+      tables.forEach(t => {
+        t.items.forEach(item => {
+          item.tableNo = t.tableNo;
+        });
+      });
+
+      tableDirty = true;
+      renderTableManager();
+      renderRegistrations();
+      renderPrintPreview();
+      alert(`✅ 已為「${activeTablePalace}」完成智慧配桌！共分配 ${tables.length} 桌（同位陽世報名人已自動集中同桌）。\n請記得點擊「💾 儲存所有桌號至雲端試算表」。`);
+    }
+
+    function changeSingleItemTable(regId, newTableNo) {
+      const target = (appData.registrations || []).find(r => r.id === regId);
+      if (target) {
+        target.tableNo = newTableNo;
+        tableDirty = true;
+        renderTableManager();
+        renderRegistrations();
+        renderPrintPreview();
+      }
+    }
+
+    async function saveTablesToServer() {
+      if (!apiUrl) return openSettings();
+      if (!appData.isAdmin) {
+        alert('請先解鎖幹部密碼才能儲存桌號！');
+        return toggleAdminPin();
+      }
+      const assignments = (appData.registrations || []).map(r => ({
+        id: r.id,
+        tableNo: r.tableNo || ''
+      }));
+      setLoading(true);
+      try {
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'saveTableAssignments', pin: adminPin, assignments })
+        });
+        const json = await res.json();
+        if (json.status === 'success') {
+          appData = json.data;
+          tableDirty = false;
+          refreshAllUI();
+          alert('✅ 所有子宮的桌號分配已成功寫入試算表！');
+        } else {
+          alert('儲存失敗：' + json.message);
+        }
+      } catch (e) {
+        alert('儲存錯誤：' + e);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function renderTableManager() {
+      const pChips = document.getElementById('tablePalaceChips');
+      pChips.innerHTML = (appData.palaces || []).map(p => {
+        const cnt = (appData.registrations || []).filter(r => r.palace === p).length;
+        return `
+          <div class="chip ${activeTablePalace === p ? 'active' : ''}" onclick="selectTablePalace('${escapeAttr(p)}')">
+            ${p}<br/><small style="font-weight:400; color:var(--muted);">共 ${cnt} 份</small>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('tableDirtyBadge').style.display = tableDirty ? 'inline-block' : 'none';
+
+      const cap = Number(document.getElementById('tableCapSelect').value) || 5;
+      const palaceRegs = (appData.registrations || []).filter(r => r.palace === activeTablePalace);
+      const estTables = Math.ceil(palaceRegs.length / cap);
+      const unassignedCount = palaceRegs.filter(r => !r.tableNo).length;
+
+      document.getElementById('tableSummaryInfo').innerHTML = `
+        <b>${activeTablePalace}</b>：目前共 <b>${palaceRegs.length}</b> 份報名 ｜ 預估需 <b>${estTables}</b> 張供桌 ｜ 尚未編排桌號：<b>${unassignedCount}</b> 份
+      `;
+
+      // 整理現有桌號清單
+      const prefix = getPalaceShortPrefix(activeTablePalace);
+      const tableMap = {};
+      const maxSuggested = Math.max(estTables + 2, 4);
+      const allTableOptions = [''];
+      for (let i = 1; i <= maxSuggested; i++) {
+        allTableOptions.push(`${prefix}-${String(i).padStart(2, '0')}`);
+      }
+
+      palaceRegs.forEach(r => {
+        const tNo = r.tableNo || '未排桌';
+        if (!tableMap[tNo]) tableMap[tNo] = [];
+        tableMap[tNo].push(r);
+        if (r.tableNo && !allTableOptions.includes(r.tableNo)) {
+          allTableOptions.push(r.tableNo);
+        }
+      });
+
+      const sortedKeys = Object.keys(tableMap).sort((a, b) => {
+        if (a === '未排桌') return -1;
+        if (b === '未排桌') return 1;
+        return a.localeCompare(b);
+      });
+
+      const container = document.getElementById('visualTablesContainer');
+      if (palaceRegs.length === 0) {
+        container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:20px; color:var(--muted);">此子宮尚無 2027 報名資料</div>`;
+        return;
+      }
+
+      container.innerHTML = sortedKeys.map(tNo => {
+        const items = tableMap[tNo];
+        const isOver = tNo !== '未排桌' && items.length > cap;
+        return `
+          <div class="desk-card">
+            <div class="desk-header ${isOver ? 'full' : ''}">
+              <span>🪑 ${tNo === '未排桌' ? '⚠️ 尚未排桌區' : tNo + ' 供桌'}</span>
+              <span>${items.length} ${tNo !== '未排桌' ? '/ ' + cap : ''} 份</span>
+            </div>
+            <div class="desk-body">
+              ${items.map(it => `
+                <div class="desk-slot">
+                  <div>
+                    <div style="font-weight:700;">${it.applicant} <small style="color:var(--gold);">(${it.target})</small></div>
+                    <div style="font-size:11px; color:var(--muted);">${it.category} ｜ 窗口:${it.contact || '無'}</div>
+                  </div>
+                  <select class="desk-select" onchange="changeSingleItemTable('${escapeAttr(it.id)}', this.value)">
+                    ${allTableOptions.map(opt => `<option value="${opt}" ${it.tableNo === opt ? 'selected' : ''}>${opt || '未排桌'}</option>`).join('')}
+                  </select>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* ================= 第二階段：A4 列印模組 ================= */
+    function selectPrintTemplate(tpl) {
+      currentPrintTpl = tpl;
+      document.getElementById('tplSticker').className = tpl === 'sticker' ? 'chip gold-active' : 'chip';
+      document.getElementById('tplPlaque').className = tpl === 'plaque' ? 'chip gold-active' : 'chip';
+      document.getElementById('tplDesk').className = tpl === 'desk' ? 'chip gold-active' : 'chip';
+      renderPrintPreview();
+    }
+
+    function renderPrintPreview() {
+      const pF = document.getElementById('printPalaceFilter').value;
+      const cF = document.getElementById('printCatFilter').value;
+      const list = (appData.registrations || [])
+        .filter(r => (!pF || r.palace === pF) && (!cF || r.category === cF))
+        .slice()
+        .reverse(); // 依報名順序/桌號正向排列
+
+      const area = document.getElementById('printArea');
+      if (list.length === 0) {
+        area.innerHTML = `<div style="text-align:center; padding:30px; color:var(--muted); font-family:sans-serif;">目前篩選條件下無 2027 報名資料可預覽列印</div>`;
+        return;
+      }
+
+      const subtitle = `篩選範圍：${pF || '全部四大子宮'} ｜ ${cF || '全部類別'} ｜ 共 ${list.length} 份`;
+
+      if (currentPrintTpl === 'sticker') {
+        area.innerHTML = `
+          <div class="print-title-bar">
+            <h2>鳳子普庵宮 2027 普渡供品／紅包貼紙</h2>
+            <p>${subtitle}</p>
+          </div>
+          <div class="sticker-grid">
+            ${list.map(r => `
+              <div class="sticker-box">
+                <div class="sticker-top">
+                  <span>${r.palace} ${r.tableNo ? '【' + r.tableNo + '】' : ''}</span>
+                  <span>${r.id} (${r.category.includes('祖先') ? '祖先/先靈' : '十方善靈'})</span>
+                </div>
+                <div class="sticker-target">${r.target}</div>
+                <div class="sticker-applicant">陽世報恩人：${r.applicant}</div>
+                <div class="sticker-addr">地址/塔位：${r.address || '－'} ${r.contact ? '（窗口：' + r.contact + '）' : ''}</div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (currentPrintTpl === 'plaque') {
+        area.innerHTML = `
+          <div class="print-title-bar">
+            <h2>鳳子普庵宮 2027 普渡牌位書寫暨疏文名冊</h2>
+            <p>${subtitle}</p>
+          </div>
+          <table class="a4-table">
+            <thead>
+              <tr>
+                <th style="width:45px;">序號</th>
+                <th style="width:85px;">子宮/桌號</th>
+                <th style="width:95px;">類別</th>
+                <th>普渡對象（牌位全銜）</th>
+                <th>陽世報名人</th>
+                <th>地址／塔位</th>
+                <th style="width:55px;">核對</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${list.map((r, idx) => `
+                <tr>
+                  <td style="text-align:center;">${idx + 1}</td>
+                  <td style="text-align:center;"><b>${r.palace}</b><br/>${r.tableNo || '-'}</td>
+                  <td style="text-align:center;">${r.category}</td>
+                  <td style="font-size:15px; font-weight:700;">${r.target}</td>
+                  <td style="font-weight:700;">${r.applicant}</td>
+                  <td style="font-size:12px;">${r.address || ''}</td>
+                  <td style="text-align:center;">□</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      } else {
+        // 現場擺桌指引表：依子宮與桌號分組
+        const sortedForDesk = [...list].sort((a, b) => {
+          const pCmp = a.palace.localeCompare(b.palace);
+          if (pCmp !== 0) return pCmp;
+          return (a.tableNo || 'ZZZ').localeCompare(b.tableNo || 'ZZZ');
+        });
+        area.innerHTML = `
+          <div class="print-title-bar">
+            <h2>鳳子普庵宮 2027 普渡現場供桌擺放總表</h2>
+            <p>${subtitle}</p>
+          </div>
+          <table class="a4-table">
+            <thead>
+              <tr>
+                <th style="width:90px;">分配子宮</th>
+                <th style="width:75px;">供桌編號</th>
+                <th style="width:85px;">報名編號</th>
+                <th>陽世報名人</th>
+                <th>普渡對象（牌位）</th>
+                <th style="width:75px;">關係人窗口</th>
+                <th style="width:65px;">擺桌確認</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${sortedForDesk.map(r => `
+                <tr>
+                  <td style="text-align:center; font-weight:700;">${r.palace}</td>
+                  <td style="text-align:center; font-weight:800; font-size:15px;">${r.tableNo || '未排桌'}</td>
+                  <td style="text-align:center;">${r.id}</td>
+                  <td style="font-weight:700;">${r.applicant}</td>
+                  <td>${r.target}</td>
+                  <td style="text-align:center;">${r.contact || ''}</td>
+                  <td style="text-align:center;">□ 已上桌</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+    }
+
+    function switchTab(tab) {
+      ['register', 'renew', 'list', 'table', 'print'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+        document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+      });
+      if (tab === 'table') renderTableManager();
+      if (tab === 'print') renderPrintPreview();
+    }
+
+    refreshAllUI();
+    if (apiUrl) loadData();
+  </script>
+</body>
+</html>
